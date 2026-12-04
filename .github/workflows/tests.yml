@@ -31,3 +31,32 @@ jobs:
         run: python -m bandit -r handoff -ll
       - name: Syntax checks
         run: python -m compileall -q handoff scripts tests
+
+  staging:
+    name: Staging deployment (isolated loopback)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install release dependencies into a clean environment
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: Deploy and smoke-test the exact revision
+        shell: bash
+        run: |
+          mkdir -p stage-evidence
+          printf '%s\n' "$GITHUB_SHA" > stage-evidence/commit.txt
+          .venv/bin/python -m scripts.staging_check | tee stage-evidence/staging-smoke.txt
+      - name: Preserve staging evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-evidence
+          path: stage-evidence/
+          if-no-files-found: error
