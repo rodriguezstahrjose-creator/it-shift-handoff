@@ -1,0 +1,18 @@
+IT Shift Handoff | Unit 8 isolated staging verification
+UTC: 2026-12-04 15:15:08
+Python 3.12.16
+Base: Alpha commit 46992b38a576efcfbfbdad39603dfa6a1acd7b02; app runtime unchanged.
+Started isolated staging on 127.0.0.1; seeded fictional database.
+GET  / -> 200
+GET  /api/v1/shifts -> 401
+GET  /api/v1/session -> 200
+POST /api/v1/session -> 200
+GET  /api/v1/shifts -> 200
+GET  /api/v1/shifts/b36472b4-17c7-4d5a-895a-af8b350fcaaa/notes -> 200
+POST /api/v1/shifts/b36472b4-17c7-4d5a-895a-af8b350fcaaa/summaries -> 201
+PUT  /api/v1/summaries/b4cd3998-152d-423a-b4d9-5044bc6b7676/review -> 200
+POST /api/v1/summaries/b4cd3998-152d-423a-b4d9-5044bc6b7676/approval -> 201
+GET  /api/v1/summaries/b4cd3998-152d-423a-b4d9-5044bc6b7676 -> 200
+PUT  /api/v1/summaries/b4cd3998-152d-423a-b4d9-5044bc6b7676/review -> 409
+PASS: authenticated TextRank, source fidelity, review, approval, reopen, immutability.
+Tore down the staging server and disposable database.
